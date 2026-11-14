@@ -2,6 +2,7 @@ import os  # Lets Python read your API key from the environment.
 from typing import Annotated, TypedDict  # Lets us describe the data that travels through the graph.
 
 from ddgs import DDGS # Provides the web-search client.
+from ddgs.exceptions import DDGSException  # Lets us catch the search library's specific errors.
 from langchain_core.tools import tool # Marks a Python function as a tool the model can use.
 
 from dotenv import load_dotenv  # Loads settings from your local .env file.
@@ -29,19 +30,22 @@ model = ChatOpenAI(  # Creates the chat model that our graph step will call.
 )
 
 
-@tool  # Wraps this function as a tool that can be given to a chat model.
-def web_search(query: str) -> str:  # Defines a search tool that accepts a text query.
-    """Search the web and return a few result titles, URLs, and snippets."""  # Tells the model what this tool does.
-    with DDGS() as search_client:  # Opens the search client and closes it when finished.
-        results = search_client.text(query, max_results=5)  # Searches the web for up to five results.
+@tool  # Makes this function available as a tool the model can request.
+def web_search(query: str) -> str:  # Accepts a search query and returns text.
+    """Search the web and return a few result titles, URLs, and snippets."""  # Describes the tool to the model.
+    try:  # Starts a block where we handle expected search-provider errors.
+        with DDGS() as search_client:  # Opens the search client and closes it when finished.
+            results = search_client.text(query, max_results=5)  # Requests up to five web results.
+    except DDGSException:  # Handles a search-library failure without hiding unrelated programming errors.
+        return "SEARCH_ERROR: Web search is temporarily unavailable. Do not guess current facts; tell the user the search failed."  # Marks failure distinctly from an empty result list.
 
-    if not results:  # Checks whether the search returned any results.
-        return "No search results were found."  # Gives the model a clear response when there are no results.
+    if not results:  # Checks whether search succeeded but found nothing.
+        return "No search results were found."  # Reports no results, which is different from a failed search.
 
-    return "\n\n".join(  # Combines the results into one text response for the model.
+    return "\n\n".join(  # Combines the results into one response for the model.
         f"Title: {result.get('title', 'Untitled')}\n"  # Includes the page title when available.
         f"URL: {result.get('href', 'No URL')}\n"  # Includes the result URL when available.
-        f"Snippet: {result.get('body', 'No snippet')}"  # Includes the search-result summary when available.
+        f"Snippet: {result.get('body', 'No snippet')}"  # Includes the result summary when available.
         for result in results  # Formats each result returned by the search.
     )
 
@@ -70,22 +74,61 @@ def route_after_answer(state: AgentState) -> str:  # Chooses the next graph step
     return END  # Finishes when the model has answered without requesting a tool.
 
 
+def route_after_search(state: AgentState) -> str:  # Chooses the next step after a search.
+    latest_tool_request = next(  # Finds the most recent request the model made to a tool.
+        (message for message in reversed(state["messages"]) if isinstance(message, AIMessage) and message.tool_calls),  # Searches messages from newest to oldest.
+        None,  # Uses None if no tool request exists.
+    )
+    tool_call_ids = {call["id"] for call in latest_tool_request.tool_calls} if latest_tool_request else set()  # Gets IDs for this search request only.
+    search_failed = any(  # Checks whether one of those tool results reports a search failure.
+        isinstance(message, ToolMessage)  # Only tool-result messages can report a search result.
+        and message.tool_call_id in tool_call_ids  # Ignores results belonging to earlier turns.
+        and isinstance(message.content, str)  # Confirms the result is text.
+        and message.content.startswith("SEARCH_ERROR:")  # Detects the failure marker.
+        for message in state["messages"]  # Checks the conversation messages.
+    )
+    if search_failed:  # Avoids asking the model to guess after search failed.
+        return END  # Ends this graph turn.
+    return "answer_question"  # Sends successful search results back to the model.
+
 workflow = StateGraph(AgentState)  # Creates a graph that shares the messages state.
 workflow.add_node("answer_question", answer_question)  # Adds the model-calling step.
 workflow.add_node("tools", ToolNode([web_search]))  # Adds a step that can execute web_search.
 workflow.add_edge(START, "answer_question")  # Starts by asking the model what to do.
 workflow.add_conditional_edges("answer_question", route_after_answer)  # Searches if requested; otherwise ends.
-workflow.add_edge("tools", "answer_question")  # Sends search results back to the model for a final answer.
-
+workflow.add_conditional_edges("tools", route_after_search)  # Ends on search failure; otherwise returns to the model.
 app = workflow.compile()  # Compiles the workflow so it can run.
 
-question = input("Ask a question: ")  # Reads the question you type.
-result = app.invoke({"messages": [HumanMessage(content=question)]})  # Starts the graph with your question.
-for message in result["messages"]:  # Inspects every message produced during this graph run.
-    if isinstance(message, AIMessage) and message.tool_calls:  # Finds any search request made by the model.
-        for tool_call in message.tool_calls:  # Checks each tool request in case there is more than one.
-            print(f"\nSearch query: {tool_call['args'].get('query')}")  # Shows the query the model actually searched for.
-    elif isinstance(message, ToolMessage):  # Finds the result returned by the search tool.
-        print(f"\nSearch results used by agent:\n{message.content}")  # Shows the raw results the model received.
+history: list[AnyMessage] = []  # Keeps conversation messages while this program is running.
 
-print(f"\nAgent > {result['messages'][-1].content}")  # Shows the model's final answer after the trace.
+while True:  # Repeats so you can ask multiple questions.
+    try:  # Handles Ctrl+C or end-of-input cleanly.
+        question = input("You (type 'exit' to quit): ").strip()  # Reads and trims your question.
+    except (EOFError, KeyboardInterrupt):  # Detects when you ask the program to stop.
+        print("\nGoodbye!")  # Prints a friendly exit message.
+        break  # Leaves the conversation loop.
+
+    if question.lower() in {"exit", "quit"}:  # Checks whether you typed an exit command.
+        print("Goodbye!")  # Prints a friendly exit message.
+        break  # Leaves the conversation loop.
+
+    if not question:  # Skips empty input.
+        continue  # Returns to the prompt.
+
+    previous_message_count = len(history)  # Remembers where this turn's new messages will begin.
+    result = app.invoke({"messages": [*history, HumanMessage(content=question)]})  # Runs the graph with history and the new question.
+    history = result["messages"]  # Saves the updated conversation, including any tool calls and results.
+    turn_messages = history[previous_message_count:]  # Selects only messages from this turn for display.
+
+    for message in turn_messages:  # Shows this turn's search activity, if any.
+        if isinstance(message, AIMessage) and message.tool_calls:  # Finds a tool request made by the model.
+            for tool_call in message.tool_calls:  # Handles each requested tool call.
+                print(f"\nSearch query: {tool_call['args'].get('query')}")  # Displays the query sent to web search.
+        elif isinstance(message, ToolMessage):  # Finds a result returned by a tool.
+            print(f"\nSearch results used by agent:\n{message.content}")  # Displays the search result text.
+
+    last_message = turn_messages[-1]  # Gets the final message from this turn.
+    if isinstance(last_message, ToolMessage) and isinstance(last_message.content, str) and last_message.content.startswith("SEARCH_ERROR:"):  # Checks whether this turn's search failed.
+        print("\nAgent > Web search failed, so I can't verify current information. Please try again later.")  # Gives a clear failure response.
+    else:  # Handles a normal answer.
+        print(f"\nAgent > {last_message.content}")  # Displays the assistant's reply.
