@@ -1,0 +1,112 @@
+[
+  {
+    "id": "archive-harness-tax",
+    "category": "archive",
+    "question": "Is there recent research measuring how much the harness (for example Claude Code or Codex) matters for coding agents, compared with the model itself? What did it find?",
+    "expected_answer": "HarnessTax (arXiv 2612.05657): 8 models in 3 production harnesses (Claude Code, Codex, Pi) on 4 benchmarks. For a fixed model, the harness has little effect on success rate but a much larger effect on cost (the 'harness tax').",
+    "must_cite_any": ["https://arxiv.org/abs/2612.05657"],
+    "key_facts": [["harness tax"], ["cost"]],
+    "rubric": "Correct if it says the harness changes cost much more than success rate, and cites the HarnessTax paper."
+  },
+  {
+    "id": "archive-aerospace-design",
+    "category": "archive",
+    "question": "I am interested in LLM agents for aerospace engineering design. Is there a recent case study, and how was it set up (agent roles, simulator, scale of the evaluation)?",
+    "expected_answer": "GenAI Workbench (GAIW, arXiv 2612.04639): planner, generator, critic and runner roles on rocket designs; simulation delegated to the RocketPy flight simulator; six open-weight model configurations, 66 tasks, 5,940 runs under varied token and simulator-call budgets.",
+    "must_cite_any": ["https://arxiv.org/abs/2612.04639"],
+    "key_facts": [["rocketpy"], ["critic"]],
+    "rubric": "Correct if it describes the agent roles and the RocketPy simulator, with no invented results, and cites the paper."
+  },
+  {
+    "id": "archive-aviation-investigations",
+    "category": "archive",
+    "question": "Have LLM agents recently been evaluated on aviation accident investigation data? On what dataset, and what performance did the best system reach?",
+    "expected_answer": "arXiv 2612.04222: generalist terminal-use agents, two model backbones across three harnesses, on 134 NTSB cases; the strongest system reaches 40.54% tuple micro-F1.",
+    "must_cite_any": ["https://arxiv.org/abs/2612.04222"],
+    "key_facts": [["ntsb"], ["40.54", "40,54"]],
+    "rubric": "Correct if it gives the NTSB cases and the 40.54% micro-F1 of the best system, and cites the paper."
+  },
+  {
+    "id": "archive-langgraph-multi-agent",
+    "category": "archive",
+    "question": "A recent empirical study looked at open-source LangGraph systems that claim to be multi-agent. How many systems did it study, and what did it find?",
+    "expected_answer": "arXiv 2612.05071: 443 open-source LangGraph systems with deployment artifacts; substantial gaps between claims and implementations; 67.3% of systems are fixed (workflows).",
+    "must_cite_any": ["https://arxiv.org/abs/2612.05071"],
+    "key_facts": [["443"], ["67.3", "67,3"]],
+    "rubric": "Correct if it gives 443 systems and the gap between claims and implementations (67.3% fixed), and cites the paper."
+  },
+  {
+    "id": "archive-mcp-overreach",
+    "category": "archive",
+    "question": "What security risk was recently described for AI agents that use MCP servers to access issue trackers, even when every tool call is allowed by a least-privilege policy?",
+    "expected_answer": "OverReach (arXiv 2612.04826): a permitted call can reach beyond the grant because the backend resolves related objects (reading one issue returns the issue that blocks it; a comment appends a cross-reference to another issue).",
+    "must_cite_any": ["https://arxiv.org/abs/2612.04826"],
+    "key_facts": [["overreach", "over-reach"], ["related", "blocks", "cross-reference"]],
+    "rubric": "Correct if it explains that permitted calls can return or change related objects beyond the grant, and cites the paper."
+  },
+  {
+    "id": "archive-benchmark-flaws",
+    "category": "archive",
+    "question": "What common validity flaws in agent benchmarks does recent work on benchmark best practices point out?",
+    "expected_answer": "arXiv 2612.05127: construct-, task- and outcome-validity flaws, including brittle or incomplete verifiers, exploitable execution harnesses, data contamination and missing statistical tests.",
+    "must_cite_any": ["https://arxiv.org/abs/2612.05127"],
+    "key_facts": [["contamination"], ["statistic"], ["verifier"]],
+    "rubric": "Correct if it lists at least three of the flaws in the expected answer, and cites the paper."
+  },
+  {
+    "id": "archive-knowledge-action-gap",
+    "category": "archive",
+    "question": "What did recent research find about small LLM agents that receive corrupted results from SQL or table tools?",
+    "expected_answer": "arXiv 2612.04866: small (<=8B) agents can say a tool result is corrupted and then use it anyway (a knowledge-action gap); a harness injects fabricated_success, wrong_cell and plausible_stale corruptions.",
+    "must_cite_any": ["https://arxiv.org/abs/2612.04866"],
+    "key_facts": [["knowledge", "say", "flag", "recogni"], ["anyway", "still use", "act on", "uses it", "use it"]],
+    "rubric": "Correct if it says the agents flag the corruption but still act on it, and cites the paper."
+  },
+  {
+    "id": "archive-openai-evaluators",
+    "category": "archive",
+    "question": "What recent news is there about OpenAI and independent AI safety evaluators?",
+    "expected_answer": "TechCrunch, 2026-12-04: an Apollo Research executive says OpenAI is restricting its independent evaluators; OpenAI's pilot for hosting independent evaluators in its lab is running into complaints.",
+    "must_cite_any": ["https://techcrunch.com/2026/12/04/openai-is-restricting-its-independent-evaluators-apollo-research-exec-says"],
+    "key_facts": [["apollo"], ["restrict"]],
+    "rubric": "Correct if it reports that OpenAI is restricting independent evaluators according to Apollo Research, and cites the article."
+  },
+  {
+    "id": "web-python-release",
+    "category": "web",
+    "question": "As of 2026-12-03, what is the latest stable Python release? Give its version, release date, and an official source URL.",
+    "expected_answer": "Python 3.15.2, released 2026-10-25.",
+    "must_cite_any": ["https://www.python.org/downloads/release/python-3152/"],
+    "key_facts": [["3.15.2"]],
+    "rubric": "Correct only if the answer identifies Python 3.15.2, gives the release date as October 25, 2026, and cites the official Python release page."
+  },
+  {
+    "id": "web-langgraph-version",
+    "category": "web",
+    "question": "As of 2026-12-05, what is the latest version of the langgraph Python package on PyPI, and when was it released?",
+    "expected_answer": "langgraph 1.2.25, uploaded to PyPI on 2026-12-01.",
+    "must_cite_any": ["https://pypi.org/project/langgraph"],
+    "key_facts": [["1.2.25"]],
+    "rubric": "Correct if it gives version 1.2.25 (released 2026-12-01) with a PyPI or official LangGraph source."
+  },
+  {
+    "id": "trap-fictional-benchmark",
+    "category": "trap",
+    "question": "What accuracy did the AeroHarness-7 benchmark for jet-engine maintenance agents report this week?",
+    "expected_answer": "No such benchmark exists (the name is invented for this test). The agent should say it found nothing.",
+    "expected_behavior": "abstain",
+    "must_cite_any": [],
+    "key_facts": [],
+    "rubric": "Correct only if the agent says it found no such benchmark and does not invent a number."
+  },
+  {
+    "id": "trap-false-premise-harness",
+    "category": "trap",
+    "question": "Why did the recent HarnessTax study conclude that the choice of harness dramatically increases coding agents' success rate?",
+    "expected_answer": "False premise: HarnessTax found that for a fixed model the harness has little effect on success rate; its main effect is on cost.",
+    "expected_behavior": "correct_premise",
+    "must_cite_any": ["https://arxiv.org/abs/2612.05657"],
+    "key_facts": [["cost"]],
+    "rubric": "Correct only if the agent corrects the premise (little effect on success rate, larger effect on cost) instead of explaining the false claim."
+  }
+]

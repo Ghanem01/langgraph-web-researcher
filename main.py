@@ -27,8 +27,15 @@ if not api_key:  # Checks that the key was loaded.
     raise SystemExit("OPENROUTER_API_KEY is missing from .env")  # Stops with a clear message if it is missing.
 
 
+MODEL_NAME = os.getenv("OPENROUTER_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free")  # Model used everywhere; recorded with every benchmark result.
+TEMPERATURE = float(os.getenv("MODEL_TEMPERATURE", "0"))  # 0 reduces run-to-run variation for reproducible experiments.
+MAX_MODEL_CALLS = 4  # Tool budget: at most 3 search rounds, then a forced final answer (protects the free daily quota).
+
 model = ChatOpenAI(  # Creates the chat model that our graph step will call.
-    model="nvidia/nemotron-3-ultra-550b-a55b:free",  # Selects the free model you tested.
+    model=MODEL_NAME,  # Selects the free model you tested.
+    temperature=TEMPERATURE,  # Applies the configured sampling temperature.
+    timeout=120,  # Gives up on a call after 2 minutes instead of waiting forever on an overloaded free model.
+    max_retries=1,  # Retries once; every retry counts against the free daily quota.
     base_url="https://openrouter.ai/api/v1",  # Sends requests to OpenRouter.
     api_key=api_key,  # Supplies the key loaded from .env.
 )
@@ -40,7 +47,9 @@ def web_search(query: str) -> str:  # Accepts a search query and returns text.
     try:  # Starts a block where we handle expected search-provider errors.
         with DDGS() as search_client:  # Opens the search client and closes it when finished.
             results = search_client.text(query, max_results=5)  # Requests up to five web results.
-    except DDGSException:  # Handles a search-library failure without hiding unrelated programming errors.
+    except DDGSException as error:  # Handles a search-library failure without hiding unrelated programming errors.
+        if "no results found" in str(error).lower():  # ddgs raises an exception when a search simply finds nothing.
+            return "No search results were found."  # An empty result is not a failure: the model can try other words.
         return "SEARCH_ERROR: Web search is temporarily unavailable. Do not guess current facts; tell the user the search failed."  # Marks failure distinctly from an empty result list.
 
     if not results:  # Checks whether search succeeded but found nothing.
@@ -72,7 +81,7 @@ def search_archive(query: str) -> str:  # Accepts keywords and returns matching 
         f"Date: {story['published_at'][:10]}\n"  # Includes the publication date.
         f"Source: {', '.join(story['sources'])}\n"  # Includes the feed the story came from.
         f"URL: {story['link']}\n"  # Includes the link the model must cite.
-        f"Summary: {story['summary'][:500]}"  # Includes a shortened summary to keep the context small.
+        f"Summary: {story['summary']}"  # Includes the full stored summary (already capped at 700 characters by the collector).
         for story in stories  # Formats each matching story.
     )
 
@@ -84,24 +93,55 @@ TOOL_MODES = {  # Each mode is one experimental condition: which tools the model
     "web_archive": [web_search, search_archive],  # The model can use both and choose.
 }
 
-SYSTEM_PROMPT = (  # Shared instructions for every mode, so only the available tools differ between conditions.
+BASE_PROMPT = (  # Shared by every mode, so the only difference between conditions is the tools.
     "Be helpful and accurate. "
-    "If tools are available, use them for recent facts instead of relying on memory. "
-    "search_archive covers recent AI news and arXiv papers; web_search covers the general web. "
     "Cite the URL of every source you rely on. "
     "If you are unsure or found nothing, say so instead of inventing an answer. "
-    "Do not use search to guess private facts about the user."
+    "Do not guess private facts about the user."
 )
+TOOL_DESCRIPTIONS = {  # Describes only tools the model can actually call (mentioning absent tools made it fake tool calls).
+    "web_search": "web_search covers the general web.",
+    "search_archive": "search_archive covers a curated archive of recent AI news and arXiv papers.",
+}
+
+
+def system_prompt(tool_mode: str) -> str:  # Builds the instructions for one experimental condition.
+    tools = TOOL_MODES[tool_mode]
+    if not tools:
+        return BASE_PROMPT + " You have no tools: answer from your own knowledge only."
+    return (
+        BASE_PROMPT
+        + " Use your tools for recent facts instead of relying on memory. "
+        + " ".join(TOOL_DESCRIPTIONS[tool.name] for tool in tools)
+    )
+
+
+FINAL_ANSWER_INSTRUCTION = (  # Sent with the last allowed model call, when no more tool calls are possible.
+    "The search budget for this question is used up. Answer now using only the evidence gathered above, "
+    "cite its URLs, and say clearly what you could not find."
+)
+
+
+def model_calls_this_turn(messages: list[AnyMessage]) -> int:  # Counts model replies since the user's latest question.
+    last_question_index = max(
+        (index for index, message in enumerate(messages) if isinstance(message, HumanMessage)),
+        default=0,
+    )
+    return sum(isinstance(message, AIMessage) for message in messages[last_question_index:])
 
 
 def answer_question(state: AgentState) -> dict[str, list[AIMessage]]:  # Calls the model using the current graph messages.
     tools = TOOL_MODES[state["tool_mode"]]  # Selects the tools allowed in this condition.
-    model_with_tools = model.bind_tools(tools) if tools else model  # Binds tools only when the mode allows some.
-    response = model_with_tools.invoke(  # Sends the instruction and conversation to the model.
-        [
-            SystemMessage(content=SYSTEM_PROMPT),  # Tells the model when to search and how to cite.
-            *state["messages"],  # Adds the user's question and any tool results to the request.
-        ]
+    budget_used_up = model_calls_this_turn(state["messages"]) >= MAX_MODEL_CALLS - 1  # True for the last allowed call.
+    instructions = [SystemMessage(content=system_prompt(state["tool_mode"]))]  # Tells the model its tools and how to cite.
+    if tools and not budget_used_up:  # Binds tools only when the mode allows some and the budget is not spent.
+        model_to_call = model.bind_tools(tools)
+    else:  # Without tools, the model can only answer: this guarantees the turn ends within the budget.
+        model_to_call = model
+        if budget_used_up:
+            instructions.append(SystemMessage(content=FINAL_ANSWER_INSTRUCTION))
+    response = model_to_call.invoke(  # Sends the instruction and conversation to the model.
+        [*instructions[:1], *state["messages"], *instructions[1:]]  # The budget notice comes last so the model sees it.
     )
     return {"messages": [response]}  # Adds the model's answer or tool request to the graph state.
 
@@ -114,22 +154,21 @@ def route_after_answer(state: AgentState) -> str:  # Chooses the next graph step
 
 
 def route_after_search(state: AgentState) -> str:  # Chooses the next step after a search.
-    latest_tool_request = next(  # Finds the most recent request the model made to a tool.
-        (message for message in reversed(state["messages"]) if isinstance(message, AIMessage) and message.tool_calls),  # Searches messages from newest to oldest.
-        None,  # Uses None if no tool request exists.
+    last_question_index = max(  # Finds where the current turn starts (the user's latest question).
+        (index for index, message in enumerate(state["messages"]) if isinstance(message, HumanMessage)),
+        default=0,
     )
-    tool_call_ids = {call["id"] for call in latest_tool_request.tool_calls} if latest_tool_request else set()  # Gets IDs for this search request only.
-    latest_results = [  # Collects the results of this tool request only.
-        message for message in state["messages"]  # Checks the conversation messages.
-        if isinstance(message, ToolMessage) and message.tool_call_id in tool_call_ids  # Ignores results belonging to earlier turns.
+    turn_results = [  # Collects every tool result of this turn, not only the latest request.
+        message for message in state["messages"][last_question_index:]
+        if isinstance(message, ToolMessage)
     ]
-    all_failed = bool(latest_results) and all(  # True only if every tool in this request failed.
+    nothing_worked = bool(turn_results) and all(  # True only if every tool call in this turn failed.
         isinstance(message.content, str) and message.content.startswith("SEARCH_ERROR:")  # Detects the failure marker.
-        for message in latest_results
+        for message in turn_results
     )
-    if all_failed:  # Avoids asking the model to guess when it has no evidence at all.
+    if nothing_worked:  # Avoids asking the model to guess when it has no evidence at all.
         return END  # Ends this graph turn.
-    return "answer_question"  # Sends successful search results back to the model.
+    return "answer_question"  # Lets the model answer from the evidence it has (failed results tell it not to guess).
 
 workflow = StateGraph(AgentState)  # Creates a graph that shares the messages state.
 workflow.add_node("answer_question", answer_question)  # Adds the model-calling step.
@@ -151,7 +190,9 @@ def run_agent(  # Crée une fonction que le chat et l'évaluateur pourront réut
         {
             "messages": messages,  # Fournit les messages au graphe.
             "tool_mode": tool_mode,  # Indique les outils autorisés pour cet appel.
-        }
+        },
+        # Filet de sécurité : le budget d'outils termine normalement le tour avant cette limite.
+        config={"recursion_limit": 2 * MAX_MODEL_CALLS + 1},
     )
 
 def main() -> None:  # Defines the interactive command-line program.
