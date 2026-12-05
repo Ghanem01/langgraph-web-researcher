@@ -2,3 +2,8 @@
 .env
 __pycache__/
 *.py[cod]
+news_preview.json
+news_preview.md
+data/*.db
+data/*.db-shm
+data/*.db-wal

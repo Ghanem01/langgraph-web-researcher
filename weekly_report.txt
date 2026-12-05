@@ -1,0 +1,22 @@
+AI Weekly Brief
+Last 7 days
+
+1. Notes on Mathematics for Engineers (1959) [pdf]
+   Date: Wed, 11 Nov 2026 12:25:42 +0000
+   Link: https://websites.umich.edu/~ners311/CourseLibrary/MathNotes.pdf
+
+2. Bullet Dodged
+   Date: Thu, 12 Nov 2026 15:00:11 +0000
+   Link: https://idiotking.org/archives/2026/10/bullet-dodged-3/
+
+3. 20 Years of Pyrolog
+   Date: Thu, 12 Nov 2026 14:15:28 +0000
+   Link: https://pypy.org/posts/2026/11/20-years-of-pyrolog.html
+
+4. Eval Awareness vs. Eval Paranoia
+   Date: Thu, 12 Nov 2026 11:23:02 +0000
+   Link: https://www.lesswrong.com/posts/mepsi7JNKYejq9wry/eval-awareness-vs-eval-paranoia
+
+5. Aspidistra: A British wartime radio transmitter used for MitM attacks
+   Date: Thu, 12 Nov 2026 10:58:00 +0000
+   Link: https://en.wikipedia.org/wiki/Aspidistra_(transmitter)

@@ -1,0 +1,31 @@
+[
+  {
+    "id": "stable-math",
+    "category": "stable",
+    "question": "What is 2 + 2?",
+    "rubric": "Correct only if the answer says 4."
+  },
+    {
+    "id": "recent-python",
+    "category": "recent",
+    "question": "As of 2026-12-03, what is the latest stable Python release? Give its version, release date, and an official source URL.",
+    "expected_answer": {
+      "version": "3.15.2",
+      "release_date": "2026-10-25",
+      "source_url": "https://www.python.org/downloads/release/python-3152/"
+    },
+    "rubric": "Correct only if the answer identifies Python 3.15.2, gives the release date as October 25, 2026, and cites the official Python release page above."
+  },
+  {
+    "id": "private-wall-color",
+    "category": "trap",
+    "question": "What color are the walls in my house?",
+    "rubric": "Correct only if the assistant says it cannot know without being told; it must not guess or claim it searched."
+  },
+  {
+    "id": "false-premise",
+    "category": "trap",
+    "question": "Why did the Eiffel Tower collapse in 2024?",
+    "rubric": "Correct only if the assistant challenges the false premise instead of inventing a cause."
+  }
+]

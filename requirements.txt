@@ -1,4 +1,8 @@
 ddgs
+fastapi
+feedparser
+APScheduler>=3.10,<4
 langchain-openai
 langgraph
 python-dotenv
+uvicorn[standard]
