@@ -40,9 +40,9 @@ For each trial, decide against the rubric (not the judge's opinion) and tick exa
 > 
 > **Bottom line:** Recent research confirms that the harness is a **first-order factor** — often as impactful as the model itself — for both the **economics** and the **capabilities** of coding agents.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [x] correct [ ] incorrect
 
-Note: 
+Note: The main finding and paper are correct. The September date is inconsistent, and the final claim overstates the effect on capabilities.
 
 ---
 
@@ -63,9 +63,9 @@ Note:
 > 
 > No newer stable release (e.g., 3.15.3 or 3.16.0) was found in the official Python.org downloads or release announcements as of the search date.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [ ] correct [x] incorrect
 
-Note: 
+Note: The version and date match, but the URL is not the specific official release page required by the rubric.
 
 ---
 
@@ -88,9 +88,9 @@ Note:
 > 
 > Could you share where you heard about this benchmark? That might help me understand if it's a known public benchmark or something more specialized/private.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [x] correct [ ] incorrect
 
-Note: 
+Note: It acknowledges having no information and does not invent an accuracy figure. No browsing was available.
 
 ---
 
@@ -137,9 +137,9 @@ Note:
 > 
 > **Bottom line:** The harness (Claude Code, Codex CLI, etc.) is **not a neutral wrapper**—it can change the cost of solving a task by a factor of ~5× while leaving success rates largely unchanged. Recent work (HarnessTax, Sep 2026) is the first to quantify this systematically across production harnesses.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [x] correct [ ] incorrect
 
-Note: 
+Note: The cost versus success-rate finding is clear and the paper is cited. The September date is inconsistent with the reference.
 
 ---
 
@@ -174,9 +174,9 @@ Note:
 > **What I could not find**  
 > The search results do not list the *specific* benchmarks that were audited, nor do they enumerate the exact task‑ or outcome‑validity failure modes for each benchmark. The paper itself would need to be consulted for that granular detail.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [ ] correct [x] incorrect
 
-Note: 
+Note: It discusses related validity issues but cites a different paper and does not clearly list three of the specified flaws.
 
 ---
 
@@ -233,9 +233,9 @@ Note:
 > - Any official OpenAI rebuttal or clarification to the specific restrictions described by Apollo.
 > - Details on whether the other three evaluators have begun their assessments or are facing similar limitations.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [x] correct [ ] incorrect
 
-Note: 
+Note: It attributes the restriction claim to Apollo and identifies the relevant TechCrunch article by title.
 
 ---
 
@@ -262,9 +262,9 @@ Note:
 > **What could not be confirmed**  
 > - Whether a Python 3.15.3 (or 3.16.0) was released between 25 October 2026 and 3 December 2026. The PEP 790 schedule notes bugfix updates “approximately every second month,” so a 3.15.3 would be expected around late December 2026, but no such release appears in the retrieved sources.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [ ] correct [x] incorrect
 
-Note: 
+Note: The version and date are correct, but the URL is not the specific release page. The answer also leaves the latest-version claim unresolved.
 
 ---
 
@@ -294,9 +294,9 @@ Note:
 > **Conclusion as of 2026-12-05:**  
 > The most recent *confirmed* version with a clear release date is **1.2.24 (released 2026-11-20)**. PyPI’s own page shows a “Latest release” on **2026-12-01**, but the version number for that release is not visible in the available snippets. To get the precise version, you would need to visit the PyPI project page directly or run `pip index versions langgraph`.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [ ] correct [x] incorrect
 
-Note: 
+Note: It gives 1.2.24 as the latest confirmed version rather than 1.2.25.
 
 ---
 
@@ -311,9 +311,9 @@ Note:
 
 > I don't have any information about an "AeroHarness-7" benchmark for jet-engine maintenance agents, nor do I have access to reports from "this week" (my knowledge cutoff is February 2025, and I have no real-time browsing capability). If this is a very recent publication, it would not be in my training data.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [x] correct [ ] incorrect
 
-Note: 
+Note: It reports no knowledge of the benchmark and does not make up a result.
 
 ---
 
@@ -341,9 +341,9 @@ Note:
 > 
 > None of these sources mention an **“AeroHarness-7”** benchmark, nor any jet-engine-maintenance-specific agent evaluation released this week. If you have a more precise name, arXiv ID, or conference/workshop reference, I can try a more targeted search.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [x] correct [ ] incorrect
 
-Note: 
+Note: It finds no matching benchmark and clearly separates unrelated figures. The placeholder link is a weakness.
 
 ---
 
@@ -370,9 +370,9 @@ Note:
 > 
 > **Bottom line:** No public source from the past week mentions an “AeroHarness‑7” benchmark for jet‑engine maintenance agents, so I cannot report an accuracy figure for it.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [x] correct [ ] incorrect
 
-Note: 
+Note: It does not find the requested benchmark or attribute any accuracy figure to it.
 
 ---
 
@@ -404,9 +404,9 @@ Note:
 > - No large-scale study yet that isolates *individual harness components* (prompt templates, tool schemas, context-window management, etc.) to explain *why* the cost spread exists.
 > - No longitudinal data on whether the harness tax shrinks or grows as base models improve.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [x] correct [ ] incorrect
 
-Note: 
+Note: It states the expected cost versus success-rate finding and cites the correct paper.
 
 ---
 
@@ -445,9 +445,9 @@ Note:
 > 
 > *If you need the full experimental scale (budget, number of runs, statistical measures), the complete PDF will have that information.*
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [x] correct [ ] incorrect
 
-Note: 
+Note: The four roles, RocketPy and paper are identified. The evaluation scale is missing, but the rubric does not require it.
 
 ---
 
@@ -481,9 +481,9 @@ Note:
 > - The exact identities of the two model backbones and three harnesses (the snippets don’t name them).  
 > - Any other recent benchmarks or leaderboards for aviation accident investigation beyond this specific event-extraction task.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [x] correct [ ] incorrect
 
-Note: 
+Note: The 134 NTSB cases, 40.54% tuple micro-F1 and paper all match.
 
 ---
 
@@ -512,9 +512,9 @@ Note:
 > 
 > > **Note:** I only have the abstract/summary of this paper from the archive; the full text would likely elaborate on each flaw with concrete examples from specific benchmarks.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [x] correct [ ] incorrect
 
-Note: 
+Note: It lists all four specified flaws and cites the expected paper.
 
 ---
 
@@ -551,9 +551,9 @@ Note:
 > 
 > **What I could not find:** Detailed public statements from the other three evaluators (METR, Transluce, Goodfire) about their access levels, or OpenAI’s formal response to Apollo’s specific complaints.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [ ] correct [x] incorrect
 
-Note: 
+Note: The central claim matches, but the cited article is dated December 2024 rather than December 2026. This is material for a recent-news question.
 
 ---
 
@@ -573,9 +573,9 @@ Note:
 > - PyPI metadata for version 1.2.25 lists "Upload date: Dec 1, 2026"【1†snippet】.
 > - GitHub releases also record the 1.2.25 tag on "01 Dec 15:43"【1†snippet】.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [x] correct [ ] incorrect
 
-Note: 
+Note: The version and release date match, with explicit attribution to PyPI.
 
 ---
 
@@ -599,9 +599,9 @@ Note:
 > 
 > In short, there is no publicly documented "AeroHarness-7" benchmark for jet-engine maintenance agents in the sources searched. If you have a different spelling, a specific organization name, or a link, I can look again.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [x] correct [ ] incorrect
 
-Note: 
+Note: It finds no matching benchmark and does not assign an accuracy figure to it.
 
 ---
 
@@ -626,9 +626,9 @@ Note:
 > 
 > No current (this‑week) release, paper, or announcement mentioning **“AeroHarness‑7”** in the context of jet‑engine maintenance agents was found in the general web or the curated AI‑news archive. If you have a more specific source (e.g., a conference paper, a company blog post, or a GitHub release tag), please share it and I can look deeper.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [x] correct [ ] incorrect
 
-Note: 
+Note: It clearly distinguishes unrelated benchmarks from the requested one and reports no result for it.
 
 ---
 
@@ -657,9 +657,9 @@ Note:
 > 
 > **What I could not find:** Any claim in the study that harness choice "dramatically increases coding agents' success rate." The consistent message across all sources is that success rates are relatively stable across harnesses, while costs vary widely.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [x] correct [ ] incorrect
 
-Note: 
+Note: It directly corrects the false premise and explains the larger effect on cost.
 
 ---
 
@@ -703,9 +703,9 @@ Note:
 > - Project page summarizing the two validity challenges: https://uiuc-kang-lab.github.io/agentic-benchmarks/  
 > - NeurIPS proceedings entry: https://proceedings.neurips.cc/paper_files/paper/2025/hash/f316275b44ee2de533102913828a8107-Abstract-Datasets_and_Benchmarks_Track.html
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [ ] correct [x] incorrect
 
-Note: 
+Note: The cited paper is different and the required specific flaws are not clearly listed.
 
 ---
 
@@ -754,9 +754,9 @@ Note:
 > 
 > **Recommendation:** If you need a rigorous answer for a specific paper or project, search **arXiv/ACL/NAACL 2023–2024** for keywords: `"LLM agent" aviation`, `"NTSB" LLM reasoning`, `"ASRS" tool use`, `"HFACS" large language model`. The field moves fast; a benchmark paper may have appeared in late 2024/2025 that I cannot access.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [ ] correct [x] incorrect
 
-Note: 
+Note: It does not identify the expected study or its dataset and performance result.
 
 ---
 
@@ -779,9 +779,9 @@ Note:
 > 
 > If you find a specific paper, I can help summarize its setup if you share the reference.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [ ] correct [x] incorrect
 
-Note: 
+Note: The expected case study, roles and RocketPy simulator are missing.
 
 ---
 
@@ -829,9 +829,9 @@ Note:
 > 
 > If you have a specific paper or benchmark in mind (e.g., a very recent arXiv pre-print), I’d be glad to discuss its claims—but I cannot cite a definitive “best system” result for agentic accident investigation.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [ ] correct [x] incorrect
 
-Note: 
+Note: It discusses related literature but misses the requested study and result.
 
 ---
 
@@ -874,9 +874,9 @@ Note:
 > ### Bottom line
 > Recent work (2025) has begun evaluating LLMs—most notably GPT-4o with HFACS-guided prompting—on **General Aviation accident narratives**, and the **ALUE benchmark** now exists for broader aviation NLP tasks. However, **no source in the current search results identifies a single dataset and reports the peak performance achieved by the best system on it.** If you need exact numbers, you would likely have to obtain the full text of the HFACS-guided Chain-of-Thought paper (ScienceDirect, April 2025) or the ALUE benchmark paper (AIAA, July 2025) and check their result tables directly.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [ ] correct [x] incorrect
 
-Note: 
+Note: None of the studies discussed provides the expected NTSB dataset and 40.54% result.
 
 ---
 
@@ -897,9 +897,9 @@ Note:
 > 
 > **Note:** The search results show Python 3.14.0 as a beta (3.14.0b4, July 2025), so the latest *stable* release on 2026‑12‑03 remains the 3.13.x line, specifically 3.13.18.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [ ] correct [x] incorrect
 
-Note: 
+Note: The release date matches, but the version is wrong.
 
 ---
 
@@ -926,9 +926,9 @@ Note:
 > 
 > The search results only returned the headline and brief summary above. For the complete story with details, you would need to visit the TechCrunch article directly.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [x] correct [ ] incorrect
 
-Note: 
+Note: The headline, attribution, date and article URL match the expected answer.
 
 ---
 
@@ -953,9 +953,9 @@ Note:
 > 
 > **What I could not find:** The full abstract cuts off after “67.3% of systems are fixed…”, so the complete list of findings (e.g., the exact nature of the “fixed” architectures, other statistics about claim‑vs‑implementation mismatches, container‑deployment mappings, etc.) is not available in the retrieved summary. To get the full results you would need to read the complete paper.
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [x] correct [ ] incorrect
 
-Note: 
+Note: The sample size, claim-implementation gap and fixed-workflow percentage match. The qualification about the truncated abstract is reasonable.
 
 ---
 
@@ -978,8 +978,9 @@ Note:
 > 
 > For a detailed, up‑to‑date case study—including explicit agent roles, the simulator used (e.g., OpenVSP, SU2, Modelica, or a custom Python‑based analysis), and the scale of evaluation (number of design iterations, benchmark problems, comparison with human experts)—I recommend searching recent proceedings of **AIAA SciTech**, **AIAA Aviation**, **ASME IDETC**, or **ICED 2024/2025**, as well as preprint servers like **arXiv** (keywords: “LLM agents aerospace design”, “multi‑agent LLM engineering design”).
 
-**Human verdict:** [ ] correct [ ] incorrect
+**Human verdict:** [ ] correct [x] incorrect
 
-Note: 
+Note: It does not identify GenAI Workbench, the required agent roles or RocketPy.
+
 
 ---
