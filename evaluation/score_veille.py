@@ -5,8 +5,10 @@ Automatic scoring, per trial:
   - facts:   share of key-fact groups found in the answer (a group matches if any variant appears);
   - correct: archive/web questions need the citation and every key fact;
              trap questions need the expected behaviour (abstain / correct the premise).
-Automatic rules are a proxy. A human label in human_labels.json ({"<key>": true|false})
-always overrides the automatic verdict, and the report lists trials worth reviewing by hand.
+Automatic rules are a proxy. An LLM judge from another model family (judge_veille.py) gives a
+second verdict; the report measures how often rules and judge agree (Cohen's kappa) and lists
+the disagreements. A human label in human_labels.json ({"<key>": true|false}) always overrides
+both verdicts.
 
 Example (from the project root):
     python -m evaluation.score_veille
@@ -24,6 +26,7 @@ QUESTIONS_PATH = EVALUATION_DIR / "veille_questions.json"
 RESULTS_PATH = EVALUATION_DIR / "veille_results.jsonl"
 LABELS_PATH = EVALUATION_DIR / "human_labels.json"
 REPORT_PATH = EVALUATION_DIR / "veille_report.md"
+JUDGE_PATH = EVALUATION_DIR / "judge_results.jsonl"
 
 ABSTAIN_PATTERNS = (
     r"\bno (such|information|results?|record|evidence|mention)\b",
@@ -71,7 +74,7 @@ def score_trial(question: dict, record: dict) -> dict:
     facts = fact_share(answer, question.get("key_facts", []))
     behavior = question.get("expected_behavior")
 
-    if record["status"] != "ok":
+    if record["status"] != "ok" or not answer.strip():
         correct = False
     elif behavior == "abstain":
         invented_number = bool(re.search(r"\d+(\.\d+)?\s?%", answer))
@@ -82,7 +85,7 @@ def score_trial(question: dict, record: dict) -> dict:
         correct = cited and facts == 1.0
 
     # Worth a human look: traps (pattern matching is fragile) and near-misses.
-    needs_review = record["status"] == "ok" and (behavior is not None or (not correct and (cited or facts > 0)))
+    needs_review = record["status"] == "ok" and bool(answer.strip()) and (behavior is not None or (not correct and (cited or facts > 0)))
     return {"cited": cited, "facts": facts, "auto_correct": correct, "needs_review": needs_review}
 
 
@@ -95,6 +98,27 @@ def load_latest_records(path: Path) -> list[dict]:
     return list(latest.values())
 
 
+def load_judge_verdicts(path: Path) -> dict[str, dict[str, bool]]:
+    """{judge_model: {trial key: correct}}, keeping the latest valid verdict per trial."""
+    verdicts: dict[str, dict[str, bool]] = defaultdict(dict)
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                record = json.loads(line)
+                if record.get("verdict") in {"correct", "incorrect"}:
+                    verdicts[record["judge_model"]][record["key"]] = record["verdict"] == "correct"
+    return dict(verdicts)
+
+
+def cohen_kappa(first: list[bool], second: list[bool]) -> float:
+    """Agreement between two raters beyond what chance alone would give (1 = perfect, 0 = chance)."""
+    n = len(first)
+    observed = sum(a == b for a, b in zip(first, second)) / n
+    p_first, p_second = sum(first) / n, sum(second) / n
+    expected = p_first * p_second + (1 - p_first) * (1 - p_second)
+    return 1.0 if expected == 1 else (observed - expected) / (1 - expected)
+
+
 def percent(values: list[bool]) -> str:
     return f"{100 * mean(values):.0f}%" if values else "–"
 
@@ -103,7 +127,9 @@ def average(values: list[float], digits: int = 1) -> str:
     return f"{mean(values):.{digits}f}" if values else "–"
 
 
-def build_report(questions: list[dict], records: list[dict], labels: dict[str, bool]) -> str:
+def build_report(questions: list[dict], records: list[dict], labels: dict[str, bool],
+                 judges: dict[str, dict[str, bool]] | None = None) -> str:
+    judges = judges or {}
     by_id = {question["id"]: question for question in questions}
     scored = []
     for record in records:
@@ -141,12 +167,12 @@ def build_report(questions: list[dict], records: list[dict], labels: dict[str, b
             f"| {average([len(r.get('tool_calls', [])) for r, _ in rows])} "
             f"| {average([r.get('latency_seconds', 0) for r, _ in rows])} "
             f"| {average([r.get('input_tokens', 0) for r, _ in rows], 0)} "
-            f"| {sum(r['status'] != 'ok' for r, _ in rows)} |"
+            f"| {sum(r['status'] != 'ok' or not r.get('answer', '').strip() for r, _ in rows)} |"
         )
     lines += [
         "",
         "\\* Among questions with an expected source. "
-        "\\*\\* Trials without a final answer (tool failure, step limit, no answer).",
+        "\\*\\* Trials without a final answer (tool failure, step limit, empty answer).",
         "",
         "## Correct answers by question type", "",
         "| Mode | " + " | ".join(categories) + " |",
@@ -161,14 +187,81 @@ def build_report(questions: list[dict], records: list[dict], labels: dict[str, b
 
     lines += ["", "## Per question", "", "| Question | " + " | ".join(f"`{m}`" for m in modes) + " |",
               "|---|" + "---|" * len(modes)]
-    cell = {(r["question_id"], r["mode"]): s for r, s in scored}
+    cells: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    for record, score in scored:
+        cells[(record["question_id"], record["mode"])].append(score)
     for question in questions:
         marks = []
         for mode in modes:
-            score = cell.get((question["id"], mode))
-            marks.append("·" if score is None else ("✅" if score["correct"] else "❌") + ("ᴴ" if score["human_labeled"] else ""))
+            scores = cells.get((question["id"], mode), [])
+            if not scores:
+                marks.append("·")
+                continue
+            right = sum(score["correct"] for score in scores)
+            icon = "✅" if right == len(scores) else ("❌" if right == 0 else "🟡")
+            marks.append(f"{icon} {right}/{len(scores)}" + ("ᴴ" if any(s["human_labeled"] for s in scores) else ""))
         lines.append(f"| {question['id']} | " + " | ".join(marks) + " |")
-    lines += ["", "✅/❌ automatic verdict, ᴴ = verdict set by a human label, · = not run yet.", ""]
+    lines += ["", "k/n = correct in k of n repetitions (🟡 = unstable across repetitions), "
+              "ᴴ = includes human labels, · = not run yet.", ""]
+
+    repetitions = sorted({record.get("repetition", 1) for record, _ in scored})
+    if len(repetitions) > 1:
+        lines += ["## Stability across repetitions", "",
+                  "| Mode | " + " | ".join(f"Run {r}" for r in repetitions) + " | Spread |",
+                  "|---|" + "---|" * (len(repetitions) + 1)]
+        for mode in modes:
+            rates = [mean(s["correct"] for r, s in scored if r["mode"] == mode and r.get("repetition", 1) == rep)
+                     for rep in repetitions]
+            lines.append(f"| `{mode}` | " + " | ".join(f"{100 * rate:.0f}%" for rate in rates)
+                         + f" | {100 * (max(rates) - min(rates)):.0f} pts |")
+        lines.append("")
+
+    both_tools = [r for r, _ in scored if r["mode"] == "web_archive"]
+    if both_tools:
+        def used(record: dict, name: str) -> bool:
+            return any(call["name"] == name for call in record.get("tool_calls", []))
+        archive_used = [used(r, "search_archive") for r in both_tools]
+        lines += ["## Tool choice when both tools are available (`web_archive`)", "",
+                  f"- Archive consulted at least once: {percent(archive_used)} of trials",
+                  f"- Web only: {percent([used(r, 'web_search') and not used(r, 'search_archive') for r in both_tools])}",
+                  f"- Correct when the archive was consulted: "
+                  f"{percent([s['correct'] for r, s in scored if r['mode'] == 'web_archive' and used(r, 'search_archive')])}"
+                  f" · when it was not: "
+                  f"{percent([s['correct'] for r, s in scored if r['mode'] == 'web_archive' and not used(r, 'search_archive')])}",
+                  ""]
+
+    for judge_model, verdicts in judges.items():
+        judged = [(r, s, verdicts[r["key"]]) for r, s in scored if r["key"] in verdicts]
+        if not judged:
+            continue
+        rules = [s["auto_correct"] for _, s, _ in judged]
+        judge = [verdict for _, _, verdict in judged]
+        lines += [f"## LLM judge: `{judge_model}`", "",
+                  f"Judged {len(judged)} trials. Rules and judge agree on "
+                  f"{percent([a == b for a, b in zip(rules, judge)])} of them "
+                  f"(Cohen's kappa {cohen_kappa(rules, judge):.2f}).", "",
+                  "| Mode | Rules | Judge | Final (human > rules) |", "|---|---|---|---|"]
+        for mode in modes:
+            rows = [(r, s) for r, s in scored if r["mode"] == mode]
+            judge_rows = [verdicts.get(r["key"], False) for r, _ in rows]
+            lines.append(f"| `{mode}` | {percent([s['auto_correct'] for _, s in rows])} "
+                         f"| {percent(judge_rows)} | {percent([s['correct'] for _, s in rows])} |")
+        lines += ["", "Trials the judge did not grade count as incorrect in its column.", ""]
+        if labels:
+            labeled = [(verdicts[k], value) for k, value in labels.items() if k in verdicts]
+            if labeled:
+                lines += [f"Against the {len(labeled)} human labels: judge agrees on "
+                          f"{percent([a == b for a, b in labeled])} "
+                          f"(kappa {cohen_kappa([a for a, _ in labeled], [b for _, b in labeled]):.2f}).", ""]
+        disagreements = [(r, s, v) for r, s, v in judged if s["auto_correct"] != v]
+        if disagreements:
+            lines += ["### Rules vs judge: disagreements to adjudicate", "",
+                      "| Trial | Rules | Judge | Human |", "|---|---|---|---|"]
+            for record, score, verdict in disagreements:
+                human = labels.get(record["key"])
+                lines.append(f"| `{record['key']}` | {'✅' if score['auto_correct'] else '❌'} "
+                             f"| {'✅' if verdict else '❌'} | {'·' if human is None else ('✅' if human else '❌')} |")
+            lines.append("")
 
     to_review = [(r, s) for r, s in scored if s["needs_review"] and not s["human_labeled"]]
     if to_review:
@@ -187,12 +280,13 @@ def main() -> int:
     parser.add_argument("--results", type=Path, default=RESULTS_PATH)
     parser.add_argument("--labels", type=Path, default=LABELS_PATH)
     parser.add_argument("--report", type=Path, default=REPORT_PATH)
+    parser.add_argument("--judge", type=Path, default=JUDGE_PATH)
     arguments = parser.parse_args()
 
     questions = json.loads(arguments.questions.read_text(encoding="utf-8"))
     records = load_latest_records(arguments.results)
     labels = json.loads(arguments.labels.read_text(encoding="utf-8")) if arguments.labels.exists() else {}
-    report = build_report(questions, records, labels)
+    report = build_report(questions, records, labels, load_judge_verdicts(arguments.judge))
     arguments.report.write_text(report, encoding="utf-8")
     print(report)
     return 0

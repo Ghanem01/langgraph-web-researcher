@@ -1,6 +1,6 @@
 import unittest
 
-from evaluation.score_veille import build_report, is_cited, score_trial
+from evaluation.score_veille import build_report, cohen_kappa, is_cited, score_trial
 
 ARCHIVE_QUESTION = {
     "id": "q-archive",
@@ -66,7 +66,22 @@ class ScoreVeilleTests(unittest.TestCase):
         trial = record("wrong answer", mode="none")
         report = build_report([ARCHIVE_QUESTION], [trial], {trial["key"]: True})
         self.assertIn("| `none` | 1 | 100%", report)
-        self.assertIn("✅ᴴ", report)
+        self.assertIn("✅ 1/1ᴴ", report)
+
+    def test_empty_answer_is_a_failure_not_a_review_item(self) -> None:
+        score = score_trial(ARCHIVE_QUESTION, record("   "))
+        self.assertFalse(score["auto_correct"])
+        self.assertFalse(score["needs_review"])
+
+    def test_cohen_kappa(self) -> None:
+        self.assertAlmostEqual(cohen_kappa([True, False, True, False], [True, False, True, False]), 1.0)
+        self.assertAlmostEqual(cohen_kappa([True, True, False, False], [True, False, True, False]), 0.0)
+
+    def test_judge_disagreement_is_listed(self) -> None:
+        trial = record("wrong answer")
+        report = build_report([ARCHIVE_QUESTION], [trial], {}, {"judge-x": {trial["key"]: True}})
+        self.assertIn("## LLM judge: `judge-x`", report)
+        self.assertIn(f"| `{trial['key']}` | ❌ | ✅ | · |", report)
 
 
 if __name__ == "__main__":
