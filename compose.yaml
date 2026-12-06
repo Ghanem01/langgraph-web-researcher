@@ -10,6 +10,9 @@ x-app: &app
   build: .
   image: tech-watch-agent
   env_file: .env
+  environment:
+    # Frozen archive the benchmark ran against (versioned in Git); use data/news.db for a live archive.
+    NEWS_DATABASE_PATH: data/archive_snapshot_2026-12-05.db
   volumes:
     - ./data:/app/data              # news archive (SQLite): the snapshot the benchmark ran against
     - ./evaluation:/app/evaluation  # questions, results, judge verdicts, human labels, report

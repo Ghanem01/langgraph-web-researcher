@@ -5,6 +5,7 @@ __pycache__/
 news_preview.json
 news_preview.md
 data/*.db
+!data/archive_snapshot_*.db
 data/*.db-shm
 data/*.db-wal
 *.log
