@@ -100,3 +100,18 @@ Europe/Paris** and saves new stories to SQLite. Keep this process and the
 computer running; stopping it pauses future scheduled collections. The API
 does not start its own scheduler, which avoids running duplicate jobs when the
 API is restarted or scaled.
+
+## Reproducible runs with Docker
+
+The image pins the exact package versions used for the reported results (`requirements.lock`).
+The API key (`.env`), the news archive (`data/`) and the evaluation files (`evaluation/`) are
+mounted at run time, never copied into the image.
+
+```bash
+docker compose run --rm tests        # unit tests (no API key, no network)
+docker compose run --rm score        # rebuild evaluation/veille_report.md from saved results
+docker compose run --rm agent        # chat with the agent (web search + archive)
+docker compose run --rm benchmark --modes archive --repetitions 1
+docker compose run --rm judge --judge-model google/gemma-4-31b-it
+docker compose up api                # archive API on http://localhost:8000
+```

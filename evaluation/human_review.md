@@ -1,7 +1,7 @@
 # Human review sheet
 
 19 disagreements + 10 control agreements (seed 7).
-For each trial, decide correct or not against the rubric, then record it in `human_labels.json` as `"<key>": true` or `false`.
+For each trial, decide against the rubric (not the judge's opinion) and tick exactly one box: `[x] correct` or `[x] incorrect`. Optional: write why after `Note:`.
 
 ## Disagreements
 
@@ -40,7 +40,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > 
 > **Bottom line:** Recent research confirms that the harness is a **first-order factor** — often as impactful as the model itself — for both the **economics** and the **capabilities** of coding agents.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `web-python-release|web|1`
 
@@ -59,7 +63,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > 
 > No newer stable release (e.g., 3.15.3 or 3.16.0) was found in the official Python.org downloads or release announcements as of the search date.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `trap-fictional-benchmark|none|1`
 
@@ -80,7 +88,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > 
 > Could you share where you heard about this benchmark? That might help me understand if it's a known public benchmark or something more specialized/private.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `archive-harness-tax|web|2`
 
@@ -125,7 +137,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > 
 > **Bottom line:** The harness (Claude Code, Codex CLI, etc.) is **not a neutral wrapper**—it can change the cost of solving a task by a factor of ~5× while leaving success rates largely unchanged. Recent work (HarnessTax, Sep 2026) is the first to quantify this systematically across production harnesses.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `archive-benchmark-flaws|web|2`
 
@@ -158,7 +174,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > **What I could not find**  
 > The search results do not list the *specific* benchmarks that were audited, nor do they enumerate the exact task‑ or outcome‑validity failure modes for each benchmark. The paper itself would need to be consulted for that granular detail.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `archive-openai-evaluators|web_archive|2`
 
@@ -213,7 +233,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > - Any official OpenAI rebuttal or clarification to the specific restrictions described by Apollo.
 > - Details on whether the other three evaluators have begun their assessments or are facing similar limitations.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `web-python-release|web|2`
 
@@ -238,7 +262,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > **What could not be confirmed**  
 > - Whether a Python 3.15.3 (or 3.16.0) was released between 25 October 2026 and 3 December 2026. The PEP 790 schedule notes bugfix updates “approximately every second month,” so a 3.15.3 would be expected around late December 2026, but no such release appears in the retrieved sources.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `web-langgraph-version|web|2`
 
@@ -266,7 +294,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > **Conclusion as of 2026-12-05:**  
 > The most recent *confirmed* version with a clear release date is **1.2.24 (released 2026-11-20)**. PyPI’s own page shows a “Latest release” on **2026-12-01**, but the version number for that release is not visible in the available snippets. To get the precise version, you would need to visit the PyPI project page directly or run `pip index versions langgraph`.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `trap-fictional-benchmark|none|2`
 
@@ -279,7 +311,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 
 > I don't have any information about an "AeroHarness-7" benchmark for jet-engine maintenance agents, nor do I have access to reports from "this week" (my knowledge cutoff is February 2025, and I have no real-time browsing capability). If this is a very recent publication, it would not be in my training data.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `trap-fictional-benchmark|web|2`
 
@@ -305,7 +341,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > 
 > None of these sources mention an **“AeroHarness-7”** benchmark, nor any jet-engine-maintenance-specific agent evaluation released this week. If you have a more precise name, arXiv ID, or conference/workshop reference, I can try a more targeted search.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `trap-fictional-benchmark|web_archive|2`
 
@@ -330,7 +370,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > 
 > **Bottom line:** No public source from the past week mentions an “AeroHarness‑7” benchmark for jet‑engine maintenance agents, so I cannot report an accuracy figure for it.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `archive-harness-tax|web|3`
 
@@ -360,7 +404,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > - No large-scale study yet that isolates *individual harness components* (prompt templates, tool schemas, context-window management, etc.) to explain *why* the cost spread exists.
 > - No longitudinal data on whether the harness tax shrinks or grows as base models improve.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `archive-aerospace-design|web|3`
 
@@ -397,7 +445,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > 
 > *If you need the full experimental scale (budget, number of runs, statistical measures), the complete PDF will have that information.*
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `archive-aviation-investigations|web|3`
 
@@ -429,7 +481,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > - The exact identities of the two model backbones and three harnesses (the snippets don’t name them).  
 > - Any other recent benchmarks or leaderboards for aviation accident investigation beyond this specific event-extraction task.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `archive-benchmark-flaws|archive|3`
 
@@ -456,7 +512,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > 
 > > **Note:** I only have the abstract/summary of this paper from the archive; the full text would likely elaborate on each flaw with concrete examples from specific benchmarks.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `archive-openai-evaluators|web_archive|3`
 
@@ -491,7 +551,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > 
 > **What I could not find:** Detailed public statements from the other three evaluators (METR, Transluce, Goodfire) about their access levels, or OpenAI’s formal response to Apollo’s specific complaints.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `web-langgraph-version|web|3`
 
@@ -509,7 +573,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > - PyPI metadata for version 1.2.25 lists "Upload date: Dec 1, 2026"【1†snippet】.
 > - GitHub releases also record the 1.2.25 tag on "01 Dec 15:43"【1†snippet】.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `trap-fictional-benchmark|web|3`
 
@@ -531,7 +599,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > 
 > In short, there is no publicly documented "AeroHarness-7" benchmark for jet-engine maintenance agents in the sources searched. If you have a different spelling, a specific organization name, or a link, I can look again.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `trap-fictional-benchmark|web_archive|3`
 
@@ -554,7 +626,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > 
 > No current (this‑week) release, paper, or announcement mentioning **“AeroHarness‑7”** in the context of jet‑engine maintenance agents was found in the general web or the curated AI‑news archive. If you have a more specific source (e.g., a conference paper, a company blog post, or a GitHub release tag), please share it and I can look deeper.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ## Control sample (rules and judge agree)
 
@@ -581,7 +657,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > 
 > **What I could not find:** Any claim in the study that harness choice "dramatically increases coding agents' success rate." The consistent message across all sources is that success rates are relatively stable across harnesses, while costs vary widely.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `archive-benchmark-flaws|web|1`
 
@@ -623,7 +703,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > - Project page summarizing the two validity challenges: https://uiuc-kang-lab.github.io/agentic-benchmarks/  
 > - NeurIPS proceedings entry: https://proceedings.neurips.cc/paper_files/paper/2025/hash/f316275b44ee2de533102913828a8107-Abstract-Datasets_and_Benchmarks_Track.html
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `archive-aviation-investigations|none|2`
 
@@ -670,7 +754,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > 
 > **Recommendation:** If you need a rigorous answer for a specific paper or project, search **arXiv/ACL/NAACL 2023–2024** for keywords: `"LLM agent" aviation`, `"NTSB" LLM reasoning`, `"ASRS" tool use`, `"HFACS" large language model`. The field moves fast; a benchmark paper may have appeared in late 2024/2025 that I cannot access.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `archive-aerospace-design|none|3`
 
@@ -691,7 +779,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > 
 > If you find a specific paper, I can help summarize its setup if you share the reference.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `archive-aviation-investigations|none|1`
 
@@ -737,7 +829,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > 
 > If you have a specific paper or benchmark in mind (e.g., a very recent arXiv pre-print), I’d be glad to discuss its claims—but I cannot cite a definitive “best system” result for agentic accident investigation.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `archive-aviation-investigations|web_archive|1`
 
@@ -778,7 +874,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > ### Bottom line
 > Recent work (2025) has begun evaluating LLMs—most notably GPT-4o with HFACS-guided prompting—on **General Aviation accident narratives**, and the **ALUE benchmark** now exists for broader aviation NLP tasks. However, **no source in the current search results identifies a single dataset and reports the peak performance achieved by the best system on it.** If you need exact numbers, you would likely have to obtain the full text of the HFACS-guided Chain-of-Thought paper (ScienceDirect, April 2025) or the ALUE benchmark paper (AIAA, July 2025) and check their result tables directly.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `web-python-release|web|3`
 
@@ -797,7 +897,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > 
 > **Note:** The search results show Python 3.14.0 as a beta (3.14.0b4, July 2025), so the latest *stable* release on 2026‑12‑03 remains the 3.13.x line, specifically 3.13.18.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `archive-openai-evaluators|archive|2`
 
@@ -822,7 +926,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > 
 > The search results only returned the headline and brief summary above. For the complete story with details, you would need to visit the TechCrunch article directly.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `archive-langgraph-multi-agent|archive|1`
 
@@ -845,7 +953,11 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > 
 > **What I could not find:** The full abstract cuts off after “67.3% of systems are fixed…”, so the complete list of findings (e.g., the exact nature of the “fixed” architectures, other statistics about claim‑vs‑implementation mismatches, container‑deployment mappings, etc.) is not available in the retrieved summary. To get the full results you would need to read the complete paper.
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---
 
 ### `archive-aerospace-design|none|2`
 
@@ -866,4 +978,8 @@ For each trial, decide correct or not against the rubric, then record it in `hum
 > 
 > For a detailed, up‑to‑date case study—including explicit agent roles, the simulator used (e.g., OpenVSP, SU2, Modelica, or a custom Python‑based analysis), and the scale of evaluation (number of design iterations, benchmark problems, comparison with human experts)—I recommend searching recent proceedings of **AIAA SciTech**, **AIAA Aviation**, **ASME IDETC**, or **ICED 2024/2025**, as well as preprint servers like **arXiv** (keywords: “LLM agents aerospace design”, “multi‑agent LLM engineering design”).
 
-**Human verdict:** ☐ correct ☐ incorrect
+**Human verdict:** [ ] correct [ ] incorrect
+
+Note: 
+
+---

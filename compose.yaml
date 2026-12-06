@@ -1,0 +1,48 @@
+# Usage (from the project root, after creating .env with OPENROUTER_API_KEY):
+#   docker compose run --rm tests                    # unit tests, no network, no API key needed
+#   docker compose run --rm score                    # rebuild the report from saved results (no model calls)
+#   docker compose run --rm agent                    # chat with the agent (web + archive)
+#   docker compose run --rm benchmark --modes archive --repetitions 1
+#   docker compose run --rm judge --judge-model google/gemma-4-31b-it
+#   docker compose up api                            # archive API on http://localhost:8000
+
+x-app: &app
+  build: .
+  image: tech-watch-agent
+  env_file: .env
+  volumes:
+    - ./data:/app/data              # news archive (SQLite): the snapshot the benchmark ran against
+    - ./evaluation:/app/evaluation  # questions, results, judge verdicts, human labels, report
+
+services:
+  tests:
+    <<: *app
+    env_file: []
+
+  score:
+    <<: *app
+    env_file: []
+    command: ["python", "-m", "evaluation.score_veille"]
+
+  agent:
+    <<: *app
+    stdin_open: true
+    tty: true
+    command: ["python", "main.py"]
+
+  benchmark:
+    <<: *app
+    entrypoint: ["python", "-m", "evaluation.run_veille_benchmark"]
+    command: []
+
+  judge:
+    <<: *app
+    entrypoint: ["python", "-m", "evaluation.judge_veille"]
+    command: []
+
+  api:
+    <<: *app
+    env_file: []
+    command: ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
